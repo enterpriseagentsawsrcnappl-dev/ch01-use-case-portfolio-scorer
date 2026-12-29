@@ -4,9 +4,56 @@ A small scoring agent for retail-banking strategy. It classifies candidate AI us
 predictive, agentic or hybrid, scores each on value, risk and readiness against a published rubric,
 and ranks the portfolio. Every score cites the rubric lines it rests on.
 
-PRD: [PRD-CH01-USE-CASE-PORTFOLIO-SCORER](../../../PRDs/PRD-CH01-USE-CASE-PORTFOLIO-SCORER.md)
-
 All data is synthetic. The offline model is deterministic, so the default run needs no AWS credentials.
+
+## Architecture and flow diagrams
+
+Full diagrams, each with a short description, are in `docs/`: [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), [MCP and agent invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  API["REST API app/main.py"] --> Agent["PortfolioScorer app/agent.py"]
+  MCP["MCP server app/mcp_server.py"] --> Agent
+  Agent --> Tools["app/tools.py"]
+  Tools --> Store["app/store.py Store"]
+  Agent --> Model["app/llm.py ScoringModel"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant API as app/main.py
+  participant A as PortfolioScorer
+  C->>API: POST /v1/portfolios/{id}/runs with X-Account-Id
+  API->>A: run(workspace, portfolio)
+  A-->>API: RunResult with trace and ranking
+  API-->>C: RunOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> Checks
+  Checks --> ScoreEachUseCase: workspace and portfolio ok
+  ScoreEachUseCase --> ScoreEachUseCase: next use case
+  ScoreEachUseCase --> WriteRanking: none left
+  WriteRanking --> Completed
+  Checks --> Denied
+  ScoreEachUseCase --> Failed
+  Completed --> [*]
+  Denied --> [*]
+  Failed --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as MCP host
+  participant MCP as app/mcp_server.py
+  participant A as PortfolioScorer
+  H->>MCP: portfolio.run(workspace_id, portfolio_id)
+  MCP->>A: run, each tool checked against TOOL_PERMISSIONS
+  A-->>MCP: status and trace
+  MCP-->>H: result
+```
 
 ## Architecture
 
@@ -110,6 +157,6 @@ with a 30-item ranking, the ranking endpoint returned 30 items, and a call witho
 - Amazon Bedrock (`BedrockModel`, Converse): code only, never called in tests or in the compose check.
 - Amazon S3 (`S3Source`, `from-s3` route): the route returns 503 in tests; the S3 read is not run.
 - AWS Lambda, Amazon DynamoDB, Amazon CloudWatch: not used. PostgreSQL stands in for DynamoDB; logs go to stdout.
-- Infrastructure as code, dashboards and the AWS-account acceptance runs from the PRD's plan.
+- Infrastructure as code, dashboards and the AWS-account acceptance runs are not part of this project.
 - Acceptance criteria that need the AWS account or a real strategy team's labels.
-- Production readiness is not claimed; the PRD says so too.
+- Production readiness is not claimed.

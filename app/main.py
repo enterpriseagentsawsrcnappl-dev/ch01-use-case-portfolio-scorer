@@ -24,7 +24,7 @@ app = FastAPI(
     title="AI Use-Case Portfolio Scorer (ch01)",
     version="0.1.0",
     description="Classifies AI use cases as predictive, agentic or hybrid, scores value, risk and readiness "
-                "on a published rubric, and ranks the portfolio. PRD: PRD-CH01-USE-CASE-PORTFOLIO-SCORER.",
+                "on a published rubric, and ranks the portfolio.",
 )
 
 

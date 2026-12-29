@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
     aws_region: str = "us-east-1"
     s3_bucket: str | None = None             # None: S3 ingestion is disabled (503)
-    min_use_cases: int = 20                  # PRD: a portfolio holds 20 to 100 use cases
+    min_use_cases: int = 20                  # Requirement: a portfolio holds 20 to 100 use cases
     max_use_cases: int = 100
 
 
